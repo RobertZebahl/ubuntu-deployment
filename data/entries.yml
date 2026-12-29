@@ -302,6 +302,18 @@
   creates: "~/.cargo/bin/ravedude"
 
 - type: shell
+  name: Update ravedude
+  needs: Install ravedude (flash and serial console for avr-hal)
+  # Track entry: compares the installed version (`cargo install --list`)
+  # with the newest on crates.io (`cargo search`) and reinstalls only if they
+  # differ (`cargo install` replaces an older version), so a repeat run says
+  # "No changes" until a new release is out. Without a connection the search
+  # finds no version and the entry is skipped quietly.
+  commands:
+    - '"$HOME/.cargo/bin/cargo" +stable install --locked ravedude'
+  unless: 'v=$("$HOME/.cargo/bin/cargo" install --list | sed -n "s/^ravedude v\(.*\):$/\1/p"); l=$("$HOME/.cargo/bin/cargo" search ravedude --limit 1 2>/dev/null | sed -n "s/^ravedude = \"\(.*\)\".*/\1/p"); [ -z "$l" ] || [ "$v" = "$l" ]'
+
+- type: shell
   name: Install cargo-generate
   needs: Install Rust (rustup, stable toolchain)
   # Creates projects from templates, e.g. avr-hal's
@@ -311,6 +323,14 @@
   commands:
     - '"$HOME/.cargo/bin/cargo" install --locked cargo-generate'
   creates: "~/.cargo/bin/cargo-generate"
+
+- type: shell
+  name: Update cargo-generate
+  needs: Install cargo-generate
+  # Track entry, works like "Update ravedude".
+  commands:
+    - '"$HOME/.cargo/bin/cargo" install --locked cargo-generate'
+  unless: 'v=$("$HOME/.cargo/bin/cargo" install --list | sed -n "s/^cargo-generate v\(.*\):$/\1/p"); l=$("$HOME/.cargo/bin/cargo" search cargo-generate --limit 1 2>/dev/null | sed -n "s/^cargo-generate = \"\(.*\)\".*/\1/p"); [ -z "$l" ] || [ "$v" = "$l" ]'
 
 - type: apt
   name: Install AMD GPU driver (Mesa Vulkan/OpenCL)
