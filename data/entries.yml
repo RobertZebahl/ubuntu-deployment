@@ -140,7 +140,6 @@
     - 7zip
     - aladin
     - aptitude
-    - avrdude
     - claws-mail
     - claws-mail-extra-plugins
     - claws-mail-plugins
@@ -244,6 +243,18 @@
   packages:
     - dkms
     - "linux-headers-{kernel_release}"
+
+- type: apt
+  name: Install AVR toolchain (avr-gcc, avr-libc, avrdude)
+  needs: Install build tools (C/C++ compiler, make, pkg-config)
+  # Cross compiler + C library for AVR microcontrollers (Arduino boards) and
+  # avrdude to flash them. libudev-dev (found via pkg-config) is what Rust
+  # tools that talk to serial ports need, e.g. avr-hal's `ravedude`.
+  packages:
+    - gcc-avr
+    - avr-libc
+    - avrdude
+    - libudev-dev
 
 - type: shell
   name: Install Rust (rustup, stable toolchain)
