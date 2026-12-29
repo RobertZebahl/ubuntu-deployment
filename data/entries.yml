@@ -288,6 +288,30 @@
     - '"$HOME/.cargo/bin/rustup" update'
   unless: '! "$HOME/.cargo/bin/rustup" check 2>/dev/null | grep -q "Update available"'
 
+- type: shell
+  name: Install ravedude (flash and serial console for avr-hal)
+  needs:
+    - Install AVR toolchain (avr-gcc, avr-libc, avrdude)
+    - Install Rust (rustup, stable toolchain)
+  # cargo runner for avr-hal projects: flashes via avrdude, then opens the
+  # serial console. Built with the stable toolchain (an avr-hal project pins
+  # nightly in its rust-toolchain.toml); needs libudev-dev from the AVR
+  # entry. Install only: `cargo install` again to update it.
+  commands:
+    - '"$HOME/.cargo/bin/cargo" +stable install --locked ravedude'
+  creates: "~/.cargo/bin/ravedude"
+
+- type: shell
+  name: Install cargo-generate
+  needs: Install Rust (rustup, stable toolchain)
+  # Creates projects from templates, e.g. avr-hal's
+  # `cargo generate --git https://github.com/Rahix/avr-hal-template.git`.
+  # Builds against libssl-dev (build tools entry). Install only, like
+  # ravedude.
+  commands:
+    - '"$HOME/.cargo/bin/cargo" install --locked cargo-generate'
+  creates: "~/.cargo/bin/cargo-generate"
+
 - type: apt
   name: Install AMD GPU driver (Mesa Vulkan/OpenCL)
   # NOTE: verify these package names still exist in the Ubuntu 26.04
